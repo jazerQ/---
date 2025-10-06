@@ -1,0 +1,49 @@
+﻿@{
+    ViewData["Title"] = "Печать фотографий";
+    int id = 0;
+}
+<div class="container">
+        <h1 class="gallery-title">Фотогалерея</h1>
+        
+        <div class="row" id="photoGallery">
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://eventum-premo.ru/sites/default/files/inline-images/IMG_5658.JPG",
+                id++))
+            
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://www.boyarovweddings.ru/wp-content/uploads/2017/11/svadba_na_prirode1-1620x1079.jpg",
+                id++))
+            
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQObXd2jH_Z2tu76yKkzMTWGH8Bntb481qwHw&s",
+                id++))
+            
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4O-Y7CqvESLKkmyqsmt3g1Wqtv5Shf95Ajw&s",
+                id++))
+            
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://iy.kommersant.ru/Issues.photo/REGIONS/VRN_NEWS/2020/03/25/KVR_001342_00002_1_t218_143953.jpg",
+                id++))
+            
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://www.eventnn.ru/data/upload/articles/images/photo-1515187029135-18ee286d815b.jpg",
+                id++))
+            
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://www.eventnn.ru/data/upload/articles/images/photo-1515187029135-18ee286d815b.jpg",
+                id++))
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://www.eventnn.ru/data/upload/articles/images/photo-1515187029135-18ee286d815b.jpg",
+                id++))
+            @await Component.InvokeAsync("PhotoComponent", (
+                "https://www.eventnn.ru/data/upload/articles/images/photo-1515187029135-18ee286d815b.jpg",
+                id++))
+        </div>
+        
+        <div class="load-more-container">
+            <button class="btn btn-outline-secondary" id="loadMore">
+                Показать еще
+            </button>
+        </div>
+    </div>

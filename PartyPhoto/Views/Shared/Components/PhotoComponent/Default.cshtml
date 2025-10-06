@@ -1,0 +1,258 @@
+@model (string, int)
+
+<div class="col-md-6 col-lg-4 gallery-item">
+    <div class="photo-card">
+        <img src="@Model.Item1" alt="Лес" class="photo-image">
+        
+        <button class="btn-view-full" onclick="openFullView('@Model.Item1', '@Model.Item2')">
+            <i class="bi bi-arrows-fullscreen"></i>
+        </button>
+        
+        <div class="photo-overlay">
+            <div class="photo-caption text-center">№@Model.Item2</div>
+            <button class="btn btn-print-action" onclick="sendToPrint(@Model.Item2)">
+                <i class="bi bi-printer"></i>
+                Отправить на печать
+            </button>
+        </div>
+        
+        <div class="photo-darken"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="fullViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-black">
+            <div class="modal-header border-0 position-absolute top-0 end-0 z-3">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-light" onclick="zoomOut()" title="Уменьшить">
+                        <i class="bi bi-zoom-out"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" onclick="resetZoom()" title="Сбросить масштаб">
+                        <i class="bi bi-fullscreen"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" onclick="zoomIn()" title="Увеличить">
+                        <i class="bi bi-zoom-in"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" onclick="printPhoto()" title="Печать">
+                        <i class="bi bi-printer"></i>
+                    </button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <!-- Тело модального окна с изображением -->
+            <div class="modal-body d-flex align-items-center justify-content-center p-0">
+                <div class="image-container position-relative">
+                    <img id="fullViewImage" src="" alt="" class="img-fluid full-view-img">
+                    <div class="image-info position-absolute bottom-0 start-0 end-0 text-center text-white p-3">
+                        <h5 id="imageTitle">Фото №<span id="photoNumber"></span></h5>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель навигации внизу -->
+            <div class="modal-footer border-0 position-absolute bottom-0 start-50 translate-middle-x">
+                <button class="btn btn-lg btn-outline-light me-3" onclick="previousPhoto()" title="Предыдущее фото">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button class="btn btn-lg btn-outline-light" onclick="nextPhoto()" title="Следующее фото">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Глобальные переменные
+let currentPhotoIndex = 0;
+let currentZoom = 1;
+const photos = []; // Массив будет заполнен при загрузке страницы
+
+// Инициализация массива фотографий
+document.addEventListener('DOMContentLoaded', function() {
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    galleryItems.forEach((item, index) => {
+        const img = item.querySelector('img');
+        const photoNumber = item.querySelector('.photo-caption').textContent.replace('№', '');
+        photos.push({
+            src: img.src,
+            number: photoNumber,
+            index: index
+        });
+    });
+});
+
+// Открытие полноэкранного просмотра
+function openFullView(imageSrc, photoNumber) {
+    const photo = photos.find(p => p.src === imageSrc);
+    if (photo) {
+        currentPhotoIndex = photo.index;
+    }
+    
+    document.getElementById('fullViewImage').src = imageSrc;
+    document.getElementById('photoNumber').textContent = photoNumber;
+    resetZoom();
+    
+    const modal = new bootstrap.Modal(document.getElementById('fullViewModal'));
+    modal.show();
+}
+
+// Управление масштабом
+function zoomIn() {
+    currentZoom += 0.25;
+    updateZoom();
+}
+
+function zoomOut() {
+    if (currentZoom > 0.5) {
+        currentZoom -= 0.25;
+        updateZoom();
+    }
+}
+
+function resetZoom() {
+    currentZoom = 1;
+    updateZoom();
+}
+
+function updateZoom() {
+    const img = document.getElementById('fullViewImage');
+    img.style.transform = `scale(${currentZoom})`;
+    img.style.cursor = currentZoom > 1 ? 'grab' : 'zoom-in';
+}
+
+// Навигация по фотографиям
+function nextPhoto() {
+    if (currentPhotoIndex < photos.length - 1) {
+        currentPhotoIndex++;
+        loadPhotoByIndex(currentPhotoIndex);
+    }
+}
+
+function previousPhoto() {
+    if (currentPhotoIndex > 0) {
+        currentPhotoIndex--;
+        loadPhotoByIndex(currentPhotoIndex);
+    }
+}
+
+function loadPhotoByIndex(index) {
+    const photo = photos[index];
+    document.getElementById('fullViewImage').src = photo.src;
+    document.getElementById('photoNumber').textContent = photo.number;
+    resetZoom();
+}
+
+// Функции печати
+function printPhoto() {
+    const img = document.getElementById('fullViewImage');
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+            <head>
+                <title>Печать фото №${document.getElementById('photoNumber').textContent}</title>
+                <style>
+                    body { 
+                        margin: 0; 
+                        padding: 20px; 
+                        text-align: center;
+                        background: white;
+                    }
+                    img { 
+                        max-width: 100%; 
+                        height: auto;
+                        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+                    }
+                    @@media print {
+                        body { padding: 0; }
+                    }
+                </style>
+            </head>
+            <body>
+                <img src="${img.src}" alt="Фото №${document.getElementById('photoNumber').textContent}">
+                <script>
+                    window.onload = function() {
+                        window.print();
+                        setTimeout(function() {
+                            window.close();
+                        }, 1000);
+                    }
+                <\/script>
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+}
+
+function sendToPrint(photoId) {
+    // Здесь будет логика отправки на печать через сервер
+    console.log('Отправка фото на печать:', photoId);
+    alert(`Фото №${photoId} отправлено на печать!`);
+}
+
+// Обработчики клавиатуры для навигации
+document.addEventListener('keydown', function(e) {
+    const modal = document.getElementById('fullViewModal');
+    if (modal.classList.contains('show')) {
+        switch(e.key) {
+            case 'ArrowLeft':
+                previousPhoto();
+                break;
+            case 'ArrowRight':
+                nextPhoto();
+                break;
+            case 'Escape':
+                bootstrap.Modal.getInstance(modal).hide();
+                break;
+            case '+':
+                zoomIn();
+                break;
+            case '-':
+                zoomOut();
+                break;
+            case '0':
+                resetZoom();
+                break;
+        }
+    }
+});
+
+// Перетаскивание изображения при увеличении
+let isDragging = false;
+let startX, startY, scrollLeft, scrollTop;
+
+document.getElementById('fullViewImage').addEventListener('mousedown', (e) => {
+    if (currentZoom > 1) {
+        isDragging = true;
+        startX = e.pageX;
+        startY = e.pageY;
+        const container = e.target.parentElement;
+        scrollLeft = container.scrollLeft;
+        scrollTop = container.scrollTop;
+        e.target.style.cursor = 'grabbing';
+        e.preventDefault();
+    }
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const x = e.pageX;
+    const y = e.pageY;
+    const walkX = (x - startX) * 2;
+    const walkY = (y - startY) * 2;
+    const container = document.querySelector('.image-container');
+    container.scrollLeft = scrollLeft - walkX;
+    container.scrollTop = scrollTop - walkY;
+});
+
+document.addEventListener('mouseup', () => {
+    isDragging = false;
+    const img = document.getElementById('fullViewImage');
+    if (currentZoom > 1) {
+        img.style.cursor = 'grab';
+    }
+});
+</script>
